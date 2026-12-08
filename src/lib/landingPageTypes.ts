@@ -233,7 +233,7 @@ export function createNewBlockByType(type: 'text' | 'image' | 'form'): LandingBl
     title: 'טופס רישום ויצירת קשר',
     subtitle: 'אנא מלאו את הפרטים ונחזור אליכם בהקדם',
     submitButtonText: 'שליחת טופס',
-    privacyNote: "המידע נשמר בסודיות, ומשמש לסיוע ברישום",
+    privacyNote: "המידע נשמר בסודיות, ומשמש לסיוע ברישוהמידע ישמש לצורכי מיפוי ביקושים וסיוע ברישום, תוך שמירה על פרטיותכם. מילוי הטופס הוא מרצון.",
     fields: [
       {
         id: `f-${Date.now()}-1`,
