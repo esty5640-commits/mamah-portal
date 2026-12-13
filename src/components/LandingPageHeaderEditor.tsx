@@ -6,6 +6,7 @@ import type {
   LandingThemeColor,
   LandingLayoutMode,
 } from '@/lib/landingPages';
+import { CITY_COORDINATES } from '@/lib/geo';
 import { Upload, Wand2, Layout } from 'lucide-react';
 
 interface HeaderEditorProps {
@@ -97,6 +98,27 @@ export function LandingPageHeaderEditor({
             placeholder="למשל: רישום פתוח לשנת תשפ״ז"
             className="w-full p-3 rounded-xl border border-slate-200 text-sm focus:border-brand-navy outline-none"
           />
+        </div>
+
+        <div className="sm:col-span-2 space-y-1.5">
+          <label className="text-xs font-bold text-slate-700 block">
+            עיר / יישוב יעד (לסינון בדף הניהול - אופציונלי)
+          </label>
+          <input
+            type="text"
+            list="landing-page-cities-list"
+            value={page.city || ''}
+            onChange={(e) => onChange({ ...page, city: e.target.value })}
+            placeholder="למשל: נתניה, בית שמש, ירושלים (השאירו ריק לדף ארצי)"
+            className="w-full p-3 rounded-xl border border-slate-200 text-sm focus:border-brand-navy outline-none"
+          />
+          <datalist id="landing-page-cities-list">
+            {Object.keys(CITY_COORDINATES)
+              .sort((a, b) => a.localeCompare(b, 'he'))
+              .map((c) => (
+                <option key={c} value={c} />
+              ))}
+          </datalist>
         </div>
 
         <div className="sm:col-span-2 space-y-1.5">

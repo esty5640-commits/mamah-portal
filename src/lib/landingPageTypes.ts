@@ -1,3 +1,5 @@
+import { CITY_COORDINATES } from './geo';
+
 export type LandingThemeColor = 'navy' | 'purple' | 'cyan' | 'green' | 'orange';
 export type LandingLayoutMode = 'standalone' | 'site_shell';
 
@@ -71,6 +73,7 @@ export interface LandingPageDoc {
   heroHighlights?: string[];
   statsBar?: LandingStatItem[];
   status: 'published' | 'draft';
+  city?: string;
   heroImage?: string;
   logoUrl?: string;
   themeColor: LandingThemeColor;
@@ -119,6 +122,7 @@ export function buildStarterLandingPage(): LandingPageDoc {
       { value: '100%', label: 'לימודי יסוד בפיקוח' },
     ],
     status: 'published',
+    city: '',
     heroImage: '/images/landing-hero-mamah.svg',
     logoUrl: '/logo.png',
     themeColor: 'navy',
@@ -256,3 +260,24 @@ export function createNewBlockByType(type: 'text' | 'image' | 'form'): LandingBl
     ],
   };
 }
+
+const KNOWN_CITIES_SORTED = Object.keys(CITY_COORDINATES).sort(
+  (a, b) => b.length - a.length
+);
+
+export function resolveLandingPageCity(page: LandingPageDoc): string {
+  if (page.city && page.city.trim()) {
+    return page.city.trim();
+  }
+  const haystack = `${page.title || ''} ${page.subtitle || ''}`
+    .replace(/["'״׳\-–—]/g, ' ')
+    .replace(/\s+/g, ' ');
+
+  for (const cityName of KNOWN_CITIES_SORTED) {
+    if (haystack.includes(cityName)) {
+      return cityName;
+    }
+  }
+  return '';
+}
+

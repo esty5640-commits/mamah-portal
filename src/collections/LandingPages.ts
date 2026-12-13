@@ -42,6 +42,11 @@ export const LandingPages: CollectionConfig = {
       ],
     },
     {
+      name: 'city',
+      type: 'text',
+      label: 'עיר / יישוב יעד (אופציונלי)',
+    },
+    {
       name: 'subtitle',
       type: 'textarea',
       label: 'תת-כותרת / תיאור קצר בראש הדף',

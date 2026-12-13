@@ -105,7 +105,7 @@ export default function ParentsInquiryPage() {
             </a>
 
             <a
-              href="tel:025000000"
+              href="tel:+972534309038"
               className="flex items-center gap-3 p-4 bg-white rounded-2xl border border-slate-200 hover:border-brand-navy hover:shadow-md transition-all group"
             >
               <div className="w-10 h-10 rounded-xl bg-brand-navy/10 text-brand-navy flex items-center justify-center shrink-0">
@@ -113,7 +113,7 @@ export default function ParentsInquiryPage() {
               </div>
               <div>
                 <span className="text-xs text-slate-400 block font-normal">{t('pages.contactParents.phoneLabel')}</span>
-                <span className="text-slate-900 group-hover:text-brand-navy" dir="ltr">02-5000000</span>
+                <span className="text-slate-900 group-hover:text-brand-navy" dir="ltr">053-430-9038</span>
               </div>
             </a>
 

@@ -50,6 +50,10 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
+    if (body.action === 'remove' && body.slug) {
+      await deleteLandingPageBySlug(body.slug);
+      return NextResponse.json({ success: true });
+    }
     if (!body.title || !body.slug) {
       return NextResponse.json(
         { error: 'חובה להזין כותרת ומזהה כתובת (Slug) לדף הנחיתה' },

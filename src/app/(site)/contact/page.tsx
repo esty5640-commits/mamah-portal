@@ -118,8 +118,8 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <span className="text-xs text-slate-400 font-bold block">{t('pages.contactGeneral.officePhoneLabel')}</span>
-                    <a href="tel:025000000" className="font-bold text-slate-900 hover:text-brand-navy" dir="ltr">
-                      02-5000000
+                    <a href="tel:+972534309038" className="font-bold text-slate-900 hover:text-brand-navy" dir="ltr">
+                      053-430-9038
                     </a>
                   </div>
                 </div>

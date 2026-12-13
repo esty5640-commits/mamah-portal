@@ -71,6 +71,7 @@ export interface LandingPageDoc {
   heroHighlights?: string[];
   statsBar?: { value: string; label: string }[];
   status: 'published' | 'draft';
+  city?: string;
   heroImage?: string;
   logoUrl?: string;
   themeColor: LandingThemeColor;
@@ -537,6 +538,7 @@ export async function saveLandingPage(pageInput: Partial<LandingPageDoc> & { slu
       heroHighlights: merged.heroHighlights as any,
       statsBar: merged.statsBar as any,
       status: merged.status,
+      city: merged.city,
       heroImage: merged.heroImage,
       logoUrl: merged.logoUrl,
       themeColor: merged.themeColor,
@@ -568,25 +570,35 @@ export async function saveLandingPage(pageInput: Partial<LandingPageDoc> & { slu
 }
 
 export async function deleteLandingPageBySlug(slug: string): Promise<boolean> {
+  const cleanSlug = decodeURIComponent(slug).trim();
   const localPages = readLocalLandingPages();
-  const filtered = localPages.filter((p) => p.slug !== slug && p.id !== slug);
+  const filtered = localPages.filter((p) => p.slug !== cleanSlug && p.id !== cleanSlug);
   writeLocalLandingPages(filtered);
 
   try {
     const payload = await getPayload({ config: configPromise });
     const existingDb = await payload.find({
       collection: 'landing-pages',
-      where: { slug: { equals: slug } },
-      limit: 1,
+      overrideAccess: true,
+      where: {
+        or: [
+          { slug: { equals: cleanSlug } },
+          { id: { equals: cleanSlug } },
+        ],
+      },
+      limit: 10,
     });
     if (existingDb.docs && existingDb.docs.length > 0) {
-      await payload.delete({
-        collection: 'landing-pages',
-        id: existingDb.docs[0].id,
-      });
+      for (const doc of existingDb.docs) {
+        await payload.delete({
+          collection: 'landing-pages',
+          overrideAccess: true,
+          id: doc.id,
+        });
+      }
     }
   } catch (err) {
-    // Ignore DB offline error
+    console.error('Error deleting landing page from Payload CMS:', err);
   }
 
   return true;

@@ -50,6 +50,7 @@ export function LandingPageStudio() {
   const [submissionFilterSlug, setSubmissionFilterSlug] = useState<string>('all');
   const [uploadingImageFor, setUploadingImageFor] = useState<string | null>(null);
   const [confirmRemoveSlug, setConfirmRemoveSlug] = useState<string | null>(null);
+  const [removingSlug, setRemovingSlug] = useState<string | null>(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -115,16 +116,28 @@ export function LandingPageStudio() {
   };
 
   const handleRemovePage = async (slug: string) => {
+    setRemovingSlug(slug);
+    setErrorNotice(null);
     try {
-      await fetch('/api/landing-pages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'remove', slug }),
+      const res = await fetch(`/api/landing-pages?slug=${encodeURIComponent(slug)}`, {
+        method: 'DELETE',
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'שגיאה במחיקת דף הנחיתה');
+      }
       setConfirmRemoveSlug(null);
+      setPages((prev) => prev.filter((p) => p.slug !== slug && p.id !== slug));
+      if (editingPage && (editingPage.slug === slug || editingPage.id === slug)) {
+        setEditingPage(null);
+        setActiveTab('pages');
+      }
       await loadData();
-    } catch (err) {
+    } catch (err: any) {
       console.error('Remove failed:', err);
+      setErrorNotice(err?.message || 'שגיאה במחיקת דף הנחיתה');
+    } finally {
+      setRemovingSlug(null);
     }
   };
 
@@ -313,12 +326,19 @@ export function LandingPageStudio() {
           </button>
         </div>
 
+        {errorNotice && activeTab !== 'editor' && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm font-bold text-red-700">
+            {errorNotice}
+          </div>
+        )}
+
         {activeTab === 'pages' && (
           <LandingPagesGrid
             pages={pages}
             submissions={submissions}
             copiedSlug={copiedSlug}
             confirmRemoveSlug={confirmRemoveSlug}
+            removingSlug={removingSlug}
             onStartNewPage={handleStartNewPage}
             onEditPage={(page) => {
               setEditingPage({ ...page, blocks: [...(page.blocks || [])] });

@@ -1,14 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { LandingPageDoc, LandingSubmissionDoc } from '@/lib/landingPages';
+import { resolveLandingPageCity } from '@/lib/landingPageTypes';
 import {
   Plus,
   Edit3,
   ExternalLink,
   Copy,
   Check,
+  MapPin,
+  Search,
+  X,
 } from 'lucide-react';
 
 interface GridProps {
@@ -16,6 +20,7 @@ interface GridProps {
   submissions: LandingSubmissionDoc[];
   copiedSlug: string | null;
   confirmRemoveSlug: string | null;
+  removingSlug?: string | null;
   onStartNewPage: () => void;
   onEditPage: (page: LandingPageDoc) => void;
   onDuplicatePage: (page: LandingPageDoc) => void;
@@ -30,6 +35,7 @@ export function LandingPagesGrid({
   submissions,
   copiedSlug,
   confirmRemoveSlug,
+  removingSlug,
   onStartNewPage,
   onEditPage,
   onDuplicatePage,
@@ -38,13 +44,136 @@ export function LandingPagesGrid({
   onRemovePage,
   onViewSubmissions,
 }: GridProps) {
+  const [cityFilter, setCityFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const pageCityEntries = useMemo(() => {
+    return pages.map((page) => ({
+      page,
+      resolvedCity: resolveLandingPageCity(page),
+    }));
+  }, [pages]);
+
+  const cityCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    let noCityCount = 0;
+    for (const { resolvedCity } of pageCityEntries) {
+      if (resolvedCity) {
+        counts.set(resolvedCity, (counts.get(resolvedCity) || 0) + 1);
+      } else {
+        noCityCount += 1;
+      }
+    }
+    const sortedCities = Array.from(counts.entries()).sort((a, b) =>
+      a[0].localeCompare(b[0], 'he')
+    );
+    return { sortedCities, noCityCount };
+  }, [pageCityEntries]);
+
+  const filteredEntries = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return pageCityEntries.filter(({ page, resolvedCity }) => {
+      if (cityFilter === '__none__' && resolvedCity !== '') {
+        return false;
+      }
+      if (cityFilter !== 'all' && cityFilter !== '__none__' && resolvedCity !== cityFilter) {
+        return false;
+      }
+      if (q) {
+        const hay = `${page.title} ${page.subtitle || ''} ${page.slug} ${resolvedCity}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [pageCityEntries, cityFilter, searchQuery]);
+
+  const hasActiveFilter = cityFilter !== 'all' || searchQuery.trim() !== '';
+
   return (
     <div className="space-y-6">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
+          <div className="relative flex-1 max-w-md">
+            <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="חיפוש דף לפי כותרת, עיר או קישור..."
+              className="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm outline-none focus:border-brand-navy transition-colors"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 sm:min-w-[230px]">
+            <MapPin className="w-4 h-4 text-brand-navy shrink-0" />
+            <select
+              value={cityFilter}
+              onChange={(e) => setCityFilter(e.target.value)}
+              aria-label="סינון דפי נחיתה לפי עיר"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-slate-50 focus:bg-white focus:border-brand-navy outline-none"
+            >
+              <option value="all">כל הערים ({pages.length})</option>
+              {cityCounts.sortedCities.map(([city, count]) => (
+                <option key={city} value={city}>
+                  {city} ({count})
+                </option>
+              ))}
+              {cityCounts.noCityCount > 0 && (
+                <option value="__none__">
+                  ארצי / ללא עיר מוגדרת ({cityCounts.noCityCount})
+                </option>
+              )}
+            </select>
+          </div>
+
+          {hasActiveFilter && (
+            <button
+              type="button"
+              onClick={() => {
+                setCityFilter('all');
+                setSearchQuery('');
+              }}
+              className="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>נקה סינון</span>
+            </button>
+          )}
+        </div>
+
+        <div className="text-xs font-bold text-slate-500 shrink-0">
+          מציג {filteredEntries.length} מתוך {pages.length} דפים
+        </div>
+      </div>
+
+      {filteredEntries.length === 0 && hasActiveFilter ? (
+        <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-3">
+          <MapPin className="w-8 h-8 mx-auto text-slate-400" />
+          <div className="text-base font-black text-slate-800">
+            לא נמצאו דפי נחיתה התואמים לסינון
+          </div>
+          <p className="text-xs sm:text-sm text-slate-500">
+            נסו לבחור עיר אחרת או לנקות את הסינון כדי לראות את כל הדפים.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setCityFilter('all');
+              setSearchQuery('');
+            }}
+            className="px-4 py-2 rounded-xl bg-brand-navy text-white text-xs font-bold cursor-pointer"
+          >
+            הצג את כל הדפים
+          </button>
+        </div>
+      ) : null}
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {pages.map((page) => {
+        {filteredEntries.map(({ page, resolvedCity }) => {
           const pageSubsCount = submissions.filter(
             (s) => s.landingPageSlug === page.slug
           ).length;
+          const isRemoving = removingSlug === page.slug;
 
           return (
             <div
@@ -69,6 +198,12 @@ export function LandingPagesGrid({
                     >
                       {page.status === 'published' ? 'פעיל ומפורסם' : 'טיוטה'}
                     </span>
+                    {resolvedCity && (
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-brand-navy text-xs font-bold shadow-xs flex items-center gap-1">
+                        <MapPin className="w-3 h-3" />
+                        <span>{resolvedCity}</span>
+                      </span>
+                    )}
                     <span
                       className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 font-mono text-xs font-bold shadow-xs"
                       dir="ltr"
@@ -160,13 +295,24 @@ export function LandingPagesGrid({
                     </button>
                     <span className="text-slate-300">|</span>
                     {confirmRemoveSlug === page.slug ? (
-                      <button
-                        type="button"
-                        onClick={() => onRemovePage(page.slug)}
-                        className="text-xs font-black text-white bg-red-600 px-2 py-0.5 rounded cursor-pointer"
-                      >
-                        אישור מחיקה
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={isRemoving}
+                          onClick={() => onRemovePage(page.slug)}
+                          className="text-xs font-black text-white bg-red-600 hover:bg-red-700 px-2.5 py-1 rounded cursor-pointer disabled:opacity-50"
+                        >
+                          {isRemoving ? 'מוחק...' : 'אישור מחיקה'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isRemoving}
+                          onClick={() => onConfirmRemove(null)}
+                          className="text-xs font-bold text-slate-500 hover:text-slate-800 px-1.5 py-1 cursor-pointer"
+                        >
+                          ביטול
+                        </button>
+                      </div>
                     ) : (
                       <button
                         type="button"
