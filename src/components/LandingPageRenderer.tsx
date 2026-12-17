@@ -553,27 +553,25 @@ export function LandingPageRenderer({
 
   const coreContent = (
     <div dir="rtl" className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col">
-      {/* Subtle Minimal Brand Header */}
-      {page.layoutMode === 'standalone' && (!hideBranding || hasFormBlock) && (
+      {/* Subtle Minimal Brand Header (only when page is on behalf of אגודת ידידי הממ״ח) */}
+      {page.layoutMode === 'standalone' && !hideBranding && (
         <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 py-3.5 px-4 sm:px-8 sticky top-0 z-40">
-          <div className={`max-w-6xl mx-auto flex items-center gap-4 ${hideBranding ? 'justify-end' : 'justify-between'}`}>
-            {!hideBranding && (
-              <div className="flex items-center gap-3">
-                <img
-                  src={page.logoUrl || '/logo.png'}
-                  alt="אגודת ידידי הממ״ח"
-                  className="h-10 sm:h-12 w-auto object-contain"
-                />
-                <div className="border-r border-slate-200 pr-3 hidden sm:block">
-                  <span className="text-xs font-black text-slate-900 block">
-                    אגודת ידידי הממ״ח
-                  </span>
-                  <span className="text-[11px] text-slate-500 block">
-                    הפורטל הלאומי לחינוך ממלכתי-חרדי
-                  </span>
-                </div>
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <img
+                src={page.logoUrl || '/logo.png'}
+                alt="אגודת ידידי הממ״ח"
+                className="h-10 sm:h-12 w-auto object-contain"
+              />
+              <div className="border-r border-slate-200 pr-3 hidden sm:block">
+                <span className="text-xs font-black text-slate-900 block">
+                  אגודת ידידי הממ״ח
+                </span>
+                <span className="text-[11px] text-slate-500 block">
+                  הפורטל הלאומי לחינוך ממלכתי-חרדי
+                </span>
               </div>
-            )}
+            </div>
 
             <div className="flex items-center gap-2.5">
               {hasFormBlock && (
@@ -787,7 +785,7 @@ export function LandingPageRenderer({
     </div>
   );
 
-  if (page.layoutMode === 'site_shell' && !previewMode) {
+  if (page.layoutMode === 'site_shell' && !previewMode && !hideBranding) {
     return <SiteShell>{coreContent}</SiteShell>;
   }
 

@@ -14,7 +14,6 @@ import {
   Image as ImageIcon,
   Check,
   X,
-  EyeOff,
   MessageCircle,
 } from 'lucide-react';
 
@@ -276,24 +275,25 @@ export function LandingPageHeaderEditor({
           </select>
         </div>
 
-        {/* Hide Association Branding Toggle */}
+        {/* Is page on behalf of Friends of Mamah Association */}
         <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-2">
           <label className="flex items-start gap-3 cursor-pointer select-none">
             <input
               type="checkbox"
-              checked={Boolean(page.hideBranding)}
+              checked={!Boolean(page.hideBranding)}
               onChange={(e) =>
-                onChange({ ...page, hideBranding: e.target.checked })
+                onChange({ ...page, hideBranding: !e.target.checked })
               }
               className="mt-1 w-4 h-4 rounded accent-[#111847]"
             />
             <div className="space-y-0.5">
-              <div className="text-sm font-black text-slate-900 flex items-center gap-1.5">
-                <EyeOff className="w-4 h-4 text-slate-600" />
-                <span>הצג ללא פרטי הזיהוי של אגודת ידידי הממ״ח</span>
+              <div className="text-sm font-black text-slate-900">
+                האם הדף הינו מטעם אגודת ידידי הממ״ח?
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                מסתיר את הלוגו, שם האגודה (&quot;אגודת ידידי הממ״ח&quot; / &quot;הפורטל הלאומי לחינוך ממלכתי-חרדי&quot;) וניסוחי ברירת המחדל המשויכים לאגודה.
+                {!Boolean(page.hideBranding)
+                  ? 'כן — יוצגו הלוגו והטקסט של אגודת ידידי הממ״ח ב-Header.'
+                  : 'לא — ההדר, הלוגו ופרטי הזיהוי של אגודת ידידי הממ״ח לא יוצגו בשום מקום בדף.'}
               </p>
             </div>
           </label>
