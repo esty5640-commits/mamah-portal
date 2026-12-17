@@ -156,7 +156,7 @@ export function buildStarterLandingPage(): LandingPageDoc {
         title: 'טופס השארת פרטים ורישום',
         subtitle: 'מלאו את הפרטים ונחזור אליכם בהקדם',
         submitButtonText: 'שליחת פרטים',
-        privacyNote: 'הפרטים נשמרים בסודיות במערכת אגודת ידידי הממ״ח.',
+        privacyNote: 'המידע יישמר בהתאם להוראות חוק הגנת הפרטיות, וישמש למיפוי ביקושים ולסיוע בתהליכי הרישום. מסירת המידע הינה מרצון.',
         fields: [
           {
             id: `fld-${Date.now()}-1`,
