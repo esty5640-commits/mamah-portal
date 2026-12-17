@@ -168,7 +168,9 @@ function FormBlockSection({
             </h3>
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
               {page.successMessage ||
-                'תודה על פנייתכם. צוות אגודת ידידי הממ״ח קיבל את הפרטים וניצור עמכם קשר בהקדם.'}
+                (page.hideBranding
+                  ? 'תודה על פנייתכם. הפרטים התקבלו בהצלחה וניצור עמכם קשר בהקדם.'
+                  : 'תודה על פנייתכם. צוות אגודת ידידי הממ״ח קיבל את הפרטים וניצור עמכם קשר בהקדם.')}
             </p>
             <div className="pt-2">
               <button
@@ -207,7 +209,9 @@ function FormBlockSection({
                     1
                   </span>
                   <p className="text-sm text-slate-700 font-medium">
-                    מילוי הפרטים לוקח פחות מדקה ונשלח ישירות למוקד האגודה.
+                    {page.hideBranding
+                      ? 'מילוי הפרטים לוקח פחות מדקה ונשלח ישירות לרכז הפניות.'
+                      : 'מילוי הפרטים לוקח פחות מדקה ונשלח ישירות למוקד האגודה.'}
                   </p>
                 </div>
                 <div className="flex items-start gap-3">
@@ -538,6 +542,9 @@ export function LandingPageRenderer({
   const formBlocks = blocks.filter((b): b is LandingFormBlock => b.type === 'form');
   const contentBlocks = blocks.filter((b) => b.type !== 'form');
   const hasFormBlock = formBlocks.length > 0;
+  const hideBranding = Boolean(page.hideBranding);
+  const shouldShowWhatsapp =
+    page.showWhatsapp !== false && Boolean(page.whatsappNumber && page.whatsappNumber.trim());
   const ctaText = page.heroCtaText || 'להרשמה ומילוי הטופס';
   const highlights =
     page.heroHighlights && page.heroHighlights.length > 0
@@ -547,24 +554,26 @@ export function LandingPageRenderer({
   const coreContent = (
     <div dir="rtl" className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col">
       {/* Subtle Minimal Brand Header */}
-      {page.layoutMode === 'standalone' && (
+      {page.layoutMode === 'standalone' && (!hideBranding || hasFormBlock) && (
         <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 py-3.5 px-4 sm:px-8 sticky top-0 z-40">
-          <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-            {/*<Link href="/" className="flex items-center gap-3 group">*/}
-              <img
-                src={page.logoUrl || '/logo.png'}
-                alt="אגודת ידידי הממ״ח"
-                className="h-10 sm:h-12 w-auto object-contain"
-              />
-              <div className="border-r border-slate-200 pr-3 hidden sm:block">
-                <span className="text-xs font-black text-slate-900 block">
-                  אגודת ידידי הממ״ח
-                </span>
-                <span className="text-[11px] text-slate-500 block">
-                  הפורטל הלאומי לחינוך ממלכתי-חרדי
-                </span>
+          <div className={`max-w-6xl mx-auto flex items-center gap-4 ${hideBranding ? 'justify-end' : 'justify-between'}`}>
+            {!hideBranding && (
+              <div className="flex items-center gap-3">
+                <img
+                  src={page.logoUrl || '/logo.png'}
+                  alt="אגודת ידידי הממ״ח"
+                  className="h-10 sm:h-12 w-auto object-contain"
+                />
+                <div className="border-r border-slate-200 pr-3 hidden sm:block">
+                  <span className="text-xs font-black text-slate-900 block">
+                    אגודת ידידי הממ״ח
+                  </span>
+                  <span className="text-[11px] text-slate-500 block">
+                    הפורטל הלאומי לחינוך ממלכתי-חרדי
+                  </span>
+                </div>
               </div>
-            {/*</Link>*/}
+            )}
 
             <div className="flex items-center gap-2.5">
               {hasFormBlock && (
@@ -576,13 +585,6 @@ export function LandingPageRenderer({
                   <span>{ctaText}</span>
                 </button>
               )}
-              {/*<Link
-                href="/"
-                className="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/70 transition-colors"
-              >
-                <span>לאתר האגודה</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>*/}
             </div>
           </div>
         </header>
@@ -631,7 +633,7 @@ export function LandingPageRenderer({
               </button>
             )}
 
-            {page.whatsappNumber && (
+            {shouldShowWhatsapp && page.whatsappNumber && (
               <a
                 href={`https://wa.me/${page.whatsappNumber.replace(/[^0-9]/g, '')}`}
                 target="_blank"
@@ -704,7 +706,7 @@ export function LandingPageRenderer({
       ))}
 
       {/* Lower Section 2 (Full-Width Clean & Sophisticated Direct Assistance Band) */}
-      {page.whatsappNumber && (
+      {shouldShowWhatsapp && page.whatsappNumber && (
         <section className="w-full bg-slate-100 border-b border-slate-200/80 py-10 sm:py-12">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4 text-right">
@@ -716,7 +718,9 @@ export function LandingPageRenderer({
                   צריכים מענה מהיר או עזרה במילוי הטופס?
                 </h4>
                 <p className="text-sm text-slate-600">
-                  נציגי מוקד אגודת ידידי הממ״ח זמינים עבורכם גם בוואטסאפ לשאלות ובירורים
+                  {hideBranding
+                    ? 'נציגי המוקד זמינים עבורכם גם בוואטסאפ לשאלות ובירורים'
+                    : 'נציגי מוקד אגודת ידידי הממ״ח זמינים עבורכם גם בוואטסאפ לשאלות ובירורים'}
                 </p>
               </div>
             </div>
@@ -767,7 +771,7 @@ export function LandingPageRenderer({
             <span>{ctaText}</span>
             <ArrowDown className="w-4 h-4" />
           </button>
-          {page.whatsappNumber && (
+          {shouldShowWhatsapp && page.whatsappNumber && (
             <a
               href={`https://wa.me/${page.whatsappNumber.replace(/[^0-9]/g, '')}`}
               target="_blank"

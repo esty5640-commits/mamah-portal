@@ -76,12 +76,14 @@ export interface LandingPageDoc {
   city?: string;
   heroImage?: string;
   logoUrl?: string;
+  hideBranding?: boolean;
   themeColor: LandingThemeColor;
   layoutMode: LandingLayoutMode;
   blocks: LandingBlock[];
   submitButtonText?: string;
   successTitle?: string;
   successMessage?: string;
+  showWhatsapp?: boolean;
   whatsappNumber?: string;
   createdAt: string;
   updatedAt: string;
@@ -125,11 +127,13 @@ export function buildStarterLandingPage(): LandingPageDoc {
     city: '',
     heroImage: '/images/landing-hero-mamah.svg',
     logoUrl: '/logo.png',
+    hideBranding: false,
     themeColor: 'navy',
     layoutMode: 'standalone',
     submitButtonText: 'שליחת הטופס',
     successTitle: 'הפרטים התקבלו בהצלחה!',
     successMessage: 'תודה על פנייתכם. צוות אגודת ידידי הממ״ח קיבל את הפרטים וניצור עמכם קשר בהקדם.',
+    showWhatsapp: false,
     whatsappNumber: '',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),

@@ -74,12 +74,14 @@ export interface LandingPageDoc {
   city?: string;
   heroImage?: string;
   logoUrl?: string;
+  hideBranding?: boolean;
   themeColor: LandingThemeColor;
   layoutMode: LandingLayoutMode;
   blocks: LandingBlock[];
   submitButtonText?: string;
   successTitle?: string;
   successMessage?: string;
+  showWhatsapp?: boolean;
   whatsappNumber?: string;
   createdAt: string;
   updatedAt: string;
@@ -425,6 +427,7 @@ function normalizePayloadLandingPage(doc: any): LandingPageDoc {
     status: doc.status === 'draft' ? 'draft' : 'published',
     heroImage: doc.heroImage || '',
     logoUrl: doc.logoUrl || '/logo.png',
+    hideBranding: Boolean(doc.hideBranding),
     themeColor: doc.themeColor || 'navy',
     layoutMode: doc.layoutMode || 'standalone',
     blocks: Array.isArray(doc.blocks) ? doc.blocks : [],
@@ -433,6 +436,7 @@ function normalizePayloadLandingPage(doc: any): LandingPageDoc {
     successMessage:
       doc.successMessage ||
       'תודה על פנייתכם. צוות אגודת ידידי הממ״ח קיבל את הפרטים וניצור עמכם קשר בהקדם.',
+    showWhatsapp: typeof doc.showWhatsapp === 'boolean' ? doc.showWhatsapp : Boolean(doc.whatsappNumber),
     whatsappNumber: doc.whatsappNumber || '',
     createdAt: doc.createdAt || new Date().toISOString(),
     updatedAt: doc.updatedAt || new Date().toISOString(),
@@ -500,6 +504,7 @@ export async function saveLandingPage(pageInput: Partial<LandingPageDoc> & { slu
     status: pageInput.status || 'published',
     heroImage: pageInput.heroImage ?? '',
     logoUrl: pageInput.logoUrl || '/logo.png',
+    hideBranding: Boolean(pageInput.hideBranding),
     themeColor: pageInput.themeColor || 'navy',
     layoutMode: pageInput.layoutMode || 'standalone',
     blocks: Array.isArray(pageInput.blocks) ? pageInput.blocks : [],
@@ -508,6 +513,7 @@ export async function saveLandingPage(pageInput: Partial<LandingPageDoc> & { slu
     successMessage:
       pageInput.successMessage ||
       'תודה על פנייתכם. צוות אגודת ידידי הממ״ח קיבל את הפרטים וניצור עמכם קשר בהקדם.',
+    showWhatsapp: typeof pageInput.showWhatsapp === 'boolean' ? pageInput.showWhatsapp : Boolean(pageInput.whatsappNumber),
     whatsappNumber: pageInput.whatsappNumber ?? '',
     createdAt: existingIdx >= 0 ? localPages[existingIdx].createdAt : now,
     updatedAt: now,
@@ -541,12 +547,14 @@ export async function saveLandingPage(pageInput: Partial<LandingPageDoc> & { slu
       city: merged.city,
       heroImage: merged.heroImage,
       logoUrl: merged.logoUrl,
+      hideBranding: merged.hideBranding,
       themeColor: merged.themeColor,
       layoutMode: merged.layoutMode,
       blocks: merged.blocks as any,
       submitButtonText: merged.submitButtonText,
       successTitle: merged.successTitle,
       successMessage: merged.successMessage,
+      showWhatsapp: merged.showWhatsapp,
       whatsappNumber: merged.whatsappNumber,
     };
 

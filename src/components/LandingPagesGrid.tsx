@@ -181,37 +181,37 @@ export function LandingPagesGrid({
               className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between"
             >
               <div>
-                {page.heroImage && (
-                  <div className="h-40 w-full bg-slate-100 relative overflow-hidden">
+                <div className="h-40 w-full bg-gradient-to-br from-[#0b102b] via-[#111847] to-[#1a2363] relative overflow-hidden">
+                  {page.heroImage && (
                     <img
                       src={page.heroImage}
                       alt={page.title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
-                    <span
-                      className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold ${
-                        page.status === 'published'
-                          ? 'bg-emerald-500 text-white'
-                          : 'bg-amber-400 text-slate-950'
-                      }`}
-                    >
-                      {page.status === 'published' ? 'פעיל ומפורסם' : 'טיוטה'}
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
+                  <span
+                    className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold ${
+                      page.status === 'published'
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-amber-400 text-slate-950'
+                    }`}
+                  >
+                    {page.status === 'published' ? 'פעיל ומפורסם' : 'טיוטה'}
+                  </span>
+                  {resolvedCity && (
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-brand-navy text-xs font-bold shadow-xs flex items-center gap-1">
+                      <MapPin className="w-3 h-3" />
+                      <span>{resolvedCity}</span>
                     </span>
-                    {resolvedCity && (
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-brand-navy text-xs font-bold shadow-xs flex items-center gap-1">
-                        <MapPin className="w-3 h-3" />
-                        <span>{resolvedCity}</span>
-                      </span>
-                    )}
-                    <span
-                      className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 font-mono text-xs font-bold shadow-xs"
-                      dir="ltr"
-                    >
-                      /lp/{page.slug}
-                    </span>
-                  </div>
-                )}
+                  )}
+                  <span
+                    className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 font-mono text-xs font-bold shadow-xs"
+                    dir="ltr"
+                  >
+                    /lp/{page.slug}
+                  </span>
+                </div>
 
                 <div className="p-6 space-y-3">
                   <h3 className="text-lg font-black text-slate-900 leading-snug">

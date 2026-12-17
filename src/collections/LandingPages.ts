@@ -83,6 +83,12 @@ export const LandingPages: CollectionConfig = {
       label: 'לוגו בראש הדף',
     },
     {
+      name: 'hideBranding',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'הצג ללא פרטי הזיהוי של אגודת ידידי הממ״ח (ללא לוגו ושם האגודה)',
+    },
+    {
       name: 'themeColor',
       type: 'select',
       defaultValue: 'navy',
@@ -127,6 +133,12 @@ export const LandingPages: CollectionConfig = {
       type: 'textarea',
       defaultValue: 'תודה על פנייתכם. צוות אגודת ידידי הממ״ח קיבל את הפרטים וניצור עמכם קשר בהקדם.',
       label: 'תוכן הודעת תודה לאחר שליחה',
+    },
+    {
+      name: 'showWhatsapp',
+      type: 'checkbox',
+      defaultValue: true,
+      label: 'הצג מוקד וואטסאפ בדף הנחיתה',
     },
     {
       name: 'whatsappNumber',

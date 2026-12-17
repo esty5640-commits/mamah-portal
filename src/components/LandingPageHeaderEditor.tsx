@@ -5,9 +5,41 @@ import type {
   LandingPageDoc,
   LandingThemeColor,
   LandingLayoutMode,
-} from '@/lib/landingPages';
+} from '@/lib/landingPageTypes';
 import { CITY_COORDINATES } from '@/lib/geo';
-import { Upload, Wand2, Layout } from 'lucide-react';
+import {
+  Upload,
+  Wand2,
+  Layout,
+  Image as ImageIcon,
+  Check,
+  X,
+  EyeOff,
+  MessageCircle,
+} from 'lucide-react';
+
+const PRESET_HERO_IMAGES = [
+  {
+    url: '/images/landing-hero-mamah.svg',
+    label: 'עיצוב גרפי ממ״ח',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200&auto=format&fit=crop&q=80',
+    label: 'כיתת לימוד',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200&auto=format&fit=crop&q=80',
+    label: 'בית ספר וקהילה',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&auto=format&fit=crop&q=80',
+    label: 'למידה וחינוך',
+  },
+  {
+    url: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=1200&auto=format&fit=crop&q=80',
+    label: 'שיעור והדרכה',
+  },
+];
 
 interface HeaderEditorProps {
   page: LandingPageDoc;
@@ -24,6 +56,8 @@ export function LandingPageHeaderEditor({
   onUploadHero,
   onGenerateShortSlug,
 }: HeaderEditorProps) {
+  const showWhatsapp = page.showWhatsapp !== false;
+
   return (
     <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
       <div className="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -242,20 +276,125 @@ export function LandingPageHeaderEditor({
           </select>
         </div>
 
-        <div className="sm:col-span-2 space-y-1.5">
-          <label className="text-xs font-bold text-slate-700 block">
-            תמונת רקע לכותרת העליונה (קישור או העלאה מהמחשב)
+        {/* Hide Association Branding Toggle */}
+        <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-2">
+          <label className="flex items-start gap-3 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={Boolean(page.hideBranding)}
+              onChange={(e) =>
+                onChange({ ...page, hideBranding: e.target.checked })
+              }
+              className="mt-1 w-4 h-4 rounded accent-[#111847]"
+            />
+            <div className="space-y-0.5">
+              <div className="text-sm font-black text-slate-900 flex items-center gap-1.5">
+                <EyeOff className="w-4 h-4 text-slate-600" />
+                <span>הצג ללא פרטי הזיהוי של אגודת ידידי הממ״ח</span>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                מסתיר את הלוגו, שם האגודה (&quot;אגודת ידידי הממ״ח&quot; / &quot;הפורטל הלאומי לחינוך ממלכתי-חרדי&quot;) וניסוחי ברירת המחדל המשויכים לאגודה.
+              </p>
+            </div>
           </label>
-          <div className="flex flex-col sm:flex-row gap-2">
+        </div>
+
+        {/* Hero Image Picker */}
+        <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-xs sm:text-sm font-black text-slate-800 flex items-center gap-1.5">
+              <ImageIcon className="w-4 h-4 text-brand-navy" />
+              <span>בחירת תמונה ראשית לדף הנחיתה (רקע Hero ותצוגה מקדימה)</span>
+            </label>
+            {page.heroImage && (
+              <button
+                type="button"
+                onClick={() => onChange({ ...page, heroImage: '' })}
+                className="text-xs font-bold text-red-600 hover:text-red-700 flex items-center gap-1 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>הסר תמונה</span>
+              </button>
+            )}
+          </div>
+
+          {/* Preset Thumbnail Gallery */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
+            {PRESET_HERO_IMAGES.map((preset) => {
+              const isSelected = page.heroImage === preset.url;
+              return (
+                <button
+                  key={preset.url}
+                  type="button"
+                  onClick={() => onChange({ ...page, heroImage: preset.url })}
+                  className={`group relative rounded-xl overflow-hidden border-2 transition-all text-right cursor-pointer ${
+                    isSelected
+                      ? 'border-brand-navy ring-2 ring-brand-navy/20 shadow-sm'
+                      : 'border-slate-200 hover:border-slate-400'
+                  }`}
+                >
+                  <div className="h-16 w-full bg-slate-200 overflow-hidden">
+                    <img
+                      src={preset.url}
+                      alt={preset.label}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                    />
+                  </div>
+                  <div className="px-2 py-1 bg-white text-[11px] font-bold text-slate-700 truncate">
+                    {preset.label}
+                  </div>
+                  {isSelected && (
+                    <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-brand-navy text-white flex items-center justify-center shadow">
+                      <Check className="w-3 h-3 stroke-[3]" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => onChange({ ...page, heroImage: '' })}
+              className={`relative rounded-xl overflow-hidden border-2 transition-all cursor-pointer flex flex-col ${
+                !page.heroImage
+                  ? 'border-brand-navy ring-2 ring-brand-navy/20 shadow-sm'
+                  : 'border-slate-200 hover:border-slate-400'
+              }`}
+            >
+              <div className="h-16 w-full bg-gradient-to-br from-[#0b102b] via-[#111847] to-[#1a2363] flex items-center justify-center text-white/80 text-[11px] font-bold">
+                רקע צבע בלבד
+              </div>
+              <div className="px-2 py-1 bg-white text-[11px] font-bold text-slate-700 text-center w-full">
+                ללא תמונה
+              </div>
+              {!page.heroImage && (
+                <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-brand-navy text-white flex items-center justify-center shadow">
+                  <Check className="w-3 h-3 stroke-[3]" />
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Current Preview + Upload + Custom URL */}
+          <div className="flex flex-col sm:flex-row gap-2 pt-1">
+            {page.heroImage && (
+              <div className="w-full sm:w-20 h-12 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
+                <img
+                  src={page.heroImage}
+                  alt="תצוגה מקדימה של תמונת הדף"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
             <input
               type="text"
               value={page.heroImage || ''}
               onChange={(e) => onChange({ ...page, heroImage: e.target.value })}
-              placeholder="/images/landing-hero-mamah.svg או https://..."
+              placeholder="הדביקו קישור לתמונה (https://...) או בחרו מהגלריה / העלו קובץ"
               dir="ltr"
-              className="flex-1 p-3 rounded-xl border border-slate-200 text-xs font-mono"
+              className="flex-1 p-3 rounded-xl border border-slate-200 bg-white text-xs font-mono"
             />
-            <label className="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+            <label className="px-4 py-3 bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
               <Upload className="w-4 h-4" />
               <span>
                 {uploadingImageFor === 'hero' ? 'מעלה...' : 'העלאת תמונה מהמחשב'}
@@ -273,21 +412,24 @@ export function LandingPageHeaderEditor({
           </div>
         </div>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-bold text-slate-700 block">
-            לוגו בראש הדף (קישור לתמונה)
-          </label>
-          <input
-            type="text"
-            dir="ltr"
-            value={page.logoUrl || '/logo.png'}
-            onChange={(e) => onChange({ ...page, logoUrl: e.target.value })}
-            placeholder="/logo.png"
-            className="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono"
-          />
-        </div>
+        {/* Logo URL (hidden/dimmed when hideBranding is enabled) */}
+        {!page.hideBranding && (
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-slate-700 block">
+              לוגו בראש הדף (קישור לתמונה)
+            </label>
+            <input
+              type="text"
+              dir="ltr"
+              value={page.logoUrl || '/logo.png'}
+              onChange={(e) => onChange({ ...page, logoUrl: e.target.value })}
+              placeholder="/logo.png"
+              className="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono"
+            />
+          </div>
+        )}
 
-        <div className="space-y-1.5">
+        <div className={`space-y-1.5 ${page.hideBranding ? 'sm:col-span-2' : ''}`}>
           <label className="text-xs font-bold text-slate-700 block">
             טקסט ברירת מחדל לכפתור שליחה
           </label>
@@ -300,21 +442,48 @@ export function LandingPageHeaderEditor({
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-bold text-slate-700 block">
-            מספר וואטסאפ ליצירת קשר בתחתית הדף (אופציונלי)
+        {/* WhatsApp Toggle & Number */}
+        <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+          <label className="flex items-start gap-3 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={showWhatsapp}
+              onChange={(e) =>
+                onChange({ ...page, showWhatsapp: e.target.checked })
+              }
+              className="mt-1 w-4 h-4 rounded accent-[#111847]"
+            />
+            <div className="space-y-0.5">
+              <div className="text-sm font-black text-slate-900 flex items-center gap-1.5">
+                <MessageCircle className="w-4 h-4 text-emerald-700" />
+                <span>הצג מוקד וואטסאפ בדף הנחיתה</span>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                מאפשר להציג או להסתיר את כפתור הוואטסאפ בכותרת העליונה, באנר העזרה בתחתית הדף והכפתור המהיר בנייד.
+              </p>
+            </div>
           </label>
-          <input
-            type="text"
-            dir="ltr"
-            value={page.whatsappNumber || ''}
-            onChange={(e) => onChange({ ...page, whatsappNumber: e.target.value })}
-            placeholder="972583950000"
-            className="w-full p-3 rounded-xl border border-slate-200 text-sm"
-          />
+
+          {showWhatsapp && (
+            <div className="space-y-1.5 pr-7">
+              <label className="text-xs font-bold text-slate-700 block">
+                מספר וואטסאפ ליצירת קשר (כולל קידומת מדינה, לדוגמה: 972583950000)
+              </label>
+              <input
+                type="text"
+                dir="ltr"
+                value={page.whatsappNumber || ''}
+                onChange={(e) =>
+                  onChange({ ...page, whatsappNumber: e.target.value })
+                }
+                placeholder="972583950000"
+                className="w-full p-3 rounded-xl border border-slate-200 bg-white text-sm"
+              />
+            </div>
+          )}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="sm:col-span-2 space-y-1.5">
           <label className="text-xs font-bold text-slate-700 block">
             כותרת הודעת תודה (לאחר שליחת הטופס)
           </label>
